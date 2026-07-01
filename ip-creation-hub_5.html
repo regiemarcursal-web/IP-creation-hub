@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>IP Creation Hub — QIMA</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f0f0ee;color:#1a1a1a;min-height:100vh}
+
+/* NAV */
+.topnav{background:#fff;border-bottom:1px solid #e0e0e0;padding:0 1.5rem;height:52px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:500}
+.topnav-left{display:flex;align-items:center;gap:.75rem}
+.topnav-logo{background:#C8102E;color:#fff;font-size:13px;font-weight:700;padding:4px 10px;border-radius:4px;letter-spacing:.5px}
+.topnav-title{font-size:14px;font-weight:600;color:#333}
+.topnav-right{display:flex;align-items:center;gap:10px}
+.role-badge{font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;display:none}
+.badge-admin{background:#FCEBEB;color:#A32D2D}
+.badge-viewer{background:#E6F1FB;color:#185FA5}
+
+/* SEARCH */
+.search-wrap{position:relative;width:260px}
+.search-input{width:100%;padding:7px 12px 7px 32px;border:1px solid #e0e0e0;border-radius:20px;font-size:13px;background:#f9f9f9;outline:none;transition:border .15s}
+.search-input:focus{border-color:#C8102E;background:#fff}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#aaa;font-size:14px}
+.search-results{position:absolute;top:calc(100% + 6px);left:0;right:0;background:#fff;border:1px solid #e0e0e0;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.1);z-index:600;display:none;max-height:260px;overflow-y:auto}
+.search-results.open{display:block}
+.search-result-item{padding:9px 14px;cursor:pointer;font-size:13px;border-bottom:1px solid #f5f5f5;display:flex;align-items:center;gap:8px}
+.search-result-item:last-child{border-bottom:none}
+.search-result-item:hover{background:#fafafa}
+.search-result-cat{font-size:10px;color:#aaa;margin-left:auto}
+
+/* PAGE */
+.page{max-width:1140px;margin:0 auto;padding:1.5rem 1.5rem 4rem}
+
+/* NEWS BAR - top strip */
+.news-bar{background:#fff;border-radius:12px;padding:1rem 1.25rem;margin-bottom:1.5rem;border:1px solid #e8e8e8}
+.news-bar-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem}
+.news-bar-title{font-size:11px;font-weight:700;color:#C8102E;letter-spacing:.7px;text-transform:uppercase}
+.news-bar-actions{display:none;gap:8px}
+.news-scroll{display:flex;flex-direction:column;gap:0;max-height:260px;overflow-y:auto}
+.news-item{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid #f5f5f5;cursor:pointer;text-decoration:none;color:inherit}
+.news-item:last-child{border-bottom:none}
+.news-dot{width:8px;height:8px;border-radius:50%;background:#C8102E;margin-top:5px;flex-shrink:0}
+.news-dot.old{background:#ddd}
+.news-content{flex:1}
+.news-text{font-size:13px;color:#1a1a1a;line-height:1.5}
+.news-text a{color:#C8102E;text-decoration:none}
+.news-meta{font-size:11px;color:#aaa;margin-top:2px}
+.news-empty{font-size:13px;color:#bbb;text-align:center;padding:1rem}
+
+/* NEWS FORM */
+.news-form{background:#f9f9f9;border:1px solid #e8e8e8;border-radius:8px;padding:1rem;margin-top:.75rem;display:none}
+.news-form.open{display:block}
+.news-form input,.news-form textarea{width:100%;border:1px solid #e0e0e0;border-radius:6px;padding:7px 10px;font-size:13px;font-family:inherit;margin-bottom:8px;outline:none}
+.news-form input:focus,.news-form textarea:focus{border-color:#C8102E}
+.news-form-row{display:flex;gap:8px;align-items:flex-start}
+.news-form textarea{resize:vertical;min-height:60px;margin-bottom:0}
+.nf-btn{padding:6px 14px;border-radius:6px;font-size:12px;font-weight:500;cursor:pointer;border:none}
+.nf-add{background:#C8102E;color:#fff}.nf-add:hover{background:#a50d26}
+.nf-cancel{background:#f0f0f0;color:#555}.nf-cancel:hover{background:#e4e4e4}
+
+/* HERO */
+.hero{background:#C8102E;border-radius:12px;padding:1.75rem 2rem;margin-bottom:1.5rem;color:#fff}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-start}
+.hero-badge{font-size:11px;background:rgba(255,255,255,.18);color:#fff;padding:3px 10px;border-radius:20px;letter-spacing:.5px;display:inline-block;margin-bottom:.5rem}
+.hero h1{font-size:24px;font-weight:700;margin-bottom:3px}
+.hero p{font-size:13px;opacity:.85}
+.hero-meta{font-size:11px;opacity:.6;text-align:right;line-height:1.6}
+.hero-links{display:flex;gap:8px;margin-top:1.1rem;flex-wrap:wrap}
+.hero-link{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:6px;padding:5px 12px;font-size:12px;cursor:pointer;text-decoration:none;transition:background .15s}
+.hero-link:hover{background:rgba(255,255,255,.28)}
+
+/* SECTION LABEL */
+.section-label{font-size:11px;font-weight:700;color:#888;letter-spacing:.7px;text-transform:uppercase;margin-bottom:.75rem}
+
+/* KPI */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:1.5rem}
+.kpi-card{background:#fff;border-radius:8px;padding:.875rem 1rem;border:1px solid #e8e8e8}
+.kpi-label{font-size:11px;color:#888;margin-bottom:5px}
+.kpi-value{font-size:22px;font-weight:700;color:#1a1a1a;line-height:1}
+.kpi-sub{font-size:11px;margin-top:4px}
+.good{color:#0F6E56}.warn{color:#BA7517}
+
+/* DROPDOWN SECTIONS */
+.drop-section{background:#fff;border:1px solid #e8e8e8;border-radius:12px;margin-bottom:1rem;overflow:hidden}
+.drop-header{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.25rem;cursor:pointer;user-select:none;transition:background .12s}
+.drop-header:hover{background:#fafafa}
+.drop-header-left{display:flex;align-items:center;gap:10px}
+.drop-icon{width:32px;height:32px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.di-red{background:#FCEBEB;color:#A32D2D}
+.di-blue{background:#E6F1FB;color:#185FA5}
+.di-green{background:#EAF3DE;color:#3B6D11}
+.drop-title{font-size:14px;font-weight:600;color:#1a1a1a}
+.drop-sub{font-size:11px;color:#888;margin-top:1px}
+.drop-chevron{font-size:14px;color:#aaa;transition:transform .2s}
+.drop-chevron.open{transform:rotate(180deg)}
+.drop-body{display:none;padding:0 1.25rem 1.25rem;border-top:1px solid #f0f0f0}
+.drop-body.open{display:block}
+.portal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:1rem}
+.portal-link{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid #e8e8e8;border-radius:8px;text-decoration:none;color:inherit;transition:background .12s,border-color .12s}
+.portal-link:hover{background:#fafafa;border-color:#C8102E}
+.portal-link-icon{width:28px;height:28px;border-radius:6px;background:#FCEBEB;color:#A32D2D;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.portal-link-blue{background:#E6F1FB;color:#185FA5}
+.portal-link-name{font-size:13px;font-weight:500;color:#1a1a1a}
+.portal-link-arrow{margin-left:auto;color:#ccc;font-size:12px}
+
+/* GPT */
+.gpt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:.75rem;margin-bottom:1.5rem}
+.gpt-btn{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:1rem 1.125rem;background:#fff;border:1px solid #e8e8e8;border-radius:10px;text-align:left;width:100%}
+.gpt-icon{width:34px;height:34px;border-radius:8px;background:#FCEBEB;color:#A32D2D;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.gpt-name{font-size:13px;font-weight:600;color:#1a1a1a}
+.gpt-sub{font-size:11px;color:#888;margin-bottom:2px}
+.gpt-launch{display:inline-flex;align-items:center;gap:5px;background:#C8102E;color:#fff;border:none;border-radius:6px;padding:6px 12px;font-size:12px;font-weight:500;cursor:pointer;transition:background .15s}
+.gpt-launch:hover{background:#a50d26}
+
+/* TOOLS */
+.tools-grid{display:flex;flex-direction:column;gap:7px;margin-top:.75rem}
+.tool-item{display:flex;align-items:center;gap:12px;padding:9px 11px;border:1px solid #e8e8e8;border-radius:8px;text-decoration:none;color:inherit;transition:background .12s}
+.tool-item:hover{background:#fafafa;border-color:#d0d0d0}
+.tool-icon{width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.ti-amber{background:#FAEEDA;color:#854F0B}
+.ti-blue{background:#E6F1FB;color:#185FA5}
+.tool-name{font-size:13px;font-weight:500;color:#1a1a1a}
+.tool-desc{font-size:11px;color:#888}
+.tool-arrow{margin-left:auto;color:#bbb;font-size:13px}
+
+/* SCHEDULE + TASK */
+.card{background:#fff;border:1px solid #e8e8e8;border-radius:12px;padding:1.25rem 1.5rem}
+.sched-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:8px}
+.sched-week{font-size:14px;font-weight:600;color:#1a1a1a}
+.sched-btn{display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border-radius:7px;font-size:12px;font-weight:500;cursor:pointer;border:none;transition:.15s}
+.sched-btn-red{background:#C8102E;color:#fff}.sched-btn-red:hover{background:#a50d26}
+.sched-btn-gray{background:#f0f0f0;color:#555}.sched-btn-gray:hover{background:#e4e4e4}
+.sched-empty{text-align:center;padding:2rem;color:#bbb;font-size:13px}
+.sched-empty-icon{font-size:28px;margin-bottom:8px}
+
+/* FOOTER */
+.footer{margin-top:2rem;padding-top:1.25rem;border-top:1px solid #e8e8e8;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.footer-text{font-size:12px;color:#aaa}
+
+/* ACCESS GATE */
+.access-gate{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(10,10,10,.78);display:flex;align-items:center;justify-content:center;z-index:99999;pointer-events:all}
+.access-gate.hidden{display:none!important;pointer-events:none}
+.gate-card{background:#fff;border-radius:16px;padding:2rem 2.5rem;width:340px;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,.22);position:relative;z-index:100000}
+.gate-logo{width:48px;height:48px;background:#C8102E;border-radius:10px;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:22px;color:#fff;font-weight:700}
+.gate-title{font-size:17px;font-weight:700;color:#1a1a1a;margin-bottom:4px}
+.gate-sub{font-size:13px;color:#888;margin-bottom:1.25rem}
+.gate-dots{display:flex;gap:10px;justify-content:center;margin-bottom:.75rem}
+.gate-dot{width:14px;height:14px;border-radius:50%;border:2px solid #ddd;background:#fff;transition:all .15s}
+.gate-dot.filled{background:#C8102E;border-color:#C8102E}
+.gate-dot.error{background:#fee;border-color:#C8102E}
+.gate-error{font-size:12px;color:#C8102E;min-height:18px;margin-bottom:.75rem}
+.gate-numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:.75rem}
+.gate-key{height:52px;border-radius:10px;border:1px solid #e8e8e8;background:#f9f9f9;font-size:18px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .1s,transform .1s;-webkit-tap-highlight-color:rgba(200,16,46,.2);user-select:none;outline:none;font-family:inherit}
+.gate-key:hover{background:#f0f0f0}
+.gate-key:active{background:#e8e8e8;transform:scale(.95)}
+.gate-key.del{font-size:14px;color:#888}
+.gate-key.span3{grid-column:span 3;background:#E6F1FB;border-color:#b5d4f4;color:#185FA5;font-size:13px;font-weight:600;height:44px}
+.gate-key.span3:hover{background:#d4eaf9}
+
+.prod-section{background:#fff;border:1px solid #e8e8e8;border-radius:12px;margin-bottom:1.5rem;overflow:hidden}
+.prod-section-header{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.25rem;cursor:pointer;user-select:none}
+.prod-section-header:hover{background:#fafafa}
+.prod-section-title{font-size:11px;font-weight:700;color:#888;letter-spacing:.7px;text-transform:uppercase}
+.prod-section-body{display:none;padding:0 1.25rem 1.25rem;border-top:1px solid #f0f0f0}
+.prod-section-body.open{display:block}
+.prod-table{width:100%;border-collapse:collapse;margin-top:.75rem;font-size:13px}
+.prod-table th{background:#1a1a1a;color:#fff;padding:8px 12px;text-align:left;font-weight:500;font-size:11px;letter-spacing:.3px}
+.prod-table th:last-child{text-align:right}
+.prod-table td{padding:9px 12px;border-bottom:1px solid #f5f5f5}
+.prod-table td:last-child{text-align:right;font-weight:600}
+.prod-table tr:last-child td{border-bottom:none}
+.prod-table tr:hover td{background:#fafafa}
+.prod-met{color:#0F6E56}.prod-miss{color:#C8102E}
+.prod-tag{font-size:10px;padding:2px 7px;border-radius:10px;font-weight:500;margin-left:6px}
+.hl-tag{background:#E6F1FB;color:#185FA5}.sl-tag{background:#EEEDFE;color:#534AB7}
+.memo-section{background:#fff;border:1px solid #e8e8e8;border-radius:12px;margin-bottom:1.5rem;overflow:hidden;display:none}
+.memo-section.admin-visible{display:block}
+.memo-header{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.25rem;cursor:pointer;user-select:none;background:#1a1a1a;color:#fff;border-radius:12px 12px 0 0}
+.memo-header:hover{background:#2a2a2a}
+.memo-title{font-size:14px;font-weight:700;letter-spacing:.3px}
+.memo-date{font-size:12px;opacity:.6}
+.memo-body{display:none;padding:1.5rem}
+.memo-body.open{display:block}
+.memo-subsection{margin-bottom:1.5rem}
+.memo-sub-title{font-size:11px;font-weight:700;color:#888;letter-spacing:.7px;text-transform:uppercase;margin-bottom:.75rem;padding-bottom:.5rem;border-bottom:1px solid #f0f0f0}
+.memo-kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-bottom:.75rem}
+.memo-kpi-card{background:#f9f9f9;border-radius:8px;padding:.75rem 1rem}
+.memo-kpi-label{font-size:11px;color:#888;margin-bottom:3px}
+.memo-kpi-val{font-size:18px;font-weight:700;color:#1a1a1a}
+.memo-kpi-status{font-size:11px;margin-top:3px}
+.memo-table{width:100%;border-collapse:collapse;font-size:13px}
+.memo-table th{background:#f5f5f5;padding:7px 10px;text-align:left;font-size:11px;font-weight:600;color:#666;border-bottom:1px solid #e8e8e8}
+.memo-table td{padding:8px 10px;border-bottom:1px solid #f5f5f5}
+.memo-table tr:last-child td{border-bottom:none}
+.memo-editable-list{display:flex;flex-direction:column;gap:6px}
+.memo-topic-row{display:grid;grid-template-columns:1fr 2fr auto;gap:8px;align-items:start}
+.memo-topic-input{border:1px solid #ddd;border-radius:6px;padding:6px 8px;font-size:13px;width:100%;font-family:inherit}
+.memo-topic-input:focus{outline:none;border-color:#C8102E}
+.memo-add-btn{display:inline-flex;align-items:center;gap:5px;background:#E6F1FB;color:#185FA5;border:none;border-radius:6px;padding:6px 12px;font-size:12px;font-weight:500;cursor:pointer;margin-top:.5rem}
+.memo-add-btn:hover{background:#d4eaf9}
+.memo-del-btn{background:none;border:none;cursor:pointer;color:#ccc;font-size:16px;padding:4px}
+.memo-del-btn:hover{color:#C8102E}
+.memo-period-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.memo-period-input{width:100%;border:1px solid #ddd;border-radius:6px;padding:6px 8px;font-size:13px;margin-top:3px;font-family:inherit}
+.memo-period-input:focus{outline:none;border-color:#C8102E}
+/* PRINT */
+@media print {
+  .access-gate,.loginPage,#loginPage,.chatbox,.topnav .search-wrap,
+  .role-badge,#adminActions,#taskAdminActions,#newsAdminActions,
+  #eventsAdminActions,#kpiAdminActions,#top3AdminActions,#prodAdminActions,
+  #prodTableAdminActions,#kpiEditModal,#prodTableEditForm,#top3EditForm,
+  #newsFormWork,#newsFormEvent,.sched-btn,.nf-btn,.gate-key,
+  .chatbox-start,.gpt-launch,.hero-link,
+  button { display:none !important; }
+  body { background:#fff !important; }
+  .page { padding:.5rem !important; max-width:100% !important; }
+  .drop-body { display:block !important; }
+  .prod-section-body { display:block !important; }
+  .hero { border-radius:0 !important; }
+  @page { margin:1cm; size:A4; }
+}
+/* CHATBOX /* CHATBOX .memo-section{background:#fff;border:1px solid #e8e8e8;border-radius:12px;margin-bottom:1.5rem;overflow:hidden;display:none}
+.memo-section.admin-visible{display:block}
+.memo-header{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.25rem;cursor:pointer;user-select:none;background:#1a1a1a;color:#fff;border-radius:12px 12px 0 0}
+.memo-header:hover{background:#2a2a2a}
+.memo-title{font-size:14px;font-weight:700;letter-spacing:.3px}
+.memo-date{font-size:12px;opacity:.6}
+.memo-body{display:none;padding:1.5rem}
+.memo-body.open{display:block}
+.memo-subsection{margin-bottom:1.5rem}
+.memo-sub-title{font-size:11px;font-weight:700;color:#888;letter-spacing:.7px;text-transform:uppercase;margin-bottom:.75rem;padding-bottom:.5rem;border-bottom:1px solid #f0f0f0}
+.memo-kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-bottom:.75rem}
+.memo-kpi-card{background:#f9f9f9;border-radius:8px;padding:.75rem 1rem}
+.memo-kpi-label{font-size:11px;color:#888;margin-bottom:3px}
+.memo-kpi-val{font-size:18px;font-weight:700;color:#1a1a1a}
+.memo-kpi-status{font-size:11px;margin-top:3px}
+.memo-table{width:100%;border-collapse:collapse;font-size:13px}
+.memo-table th{background:#f5f5f5;padding:7px 10px;text-align:left;font-size:11px;font-weight:600;color:#666;border-bottom:1px solid #e8e8e8}
+.memo-table td{padding:8px 10px;border-bottom:1px solid #f5f5f5}
+.memo-table tr:last-child td{border-bottom:none}
+.memo-editable-list{display:flex;flex-direction:column;gap:6px}
+.memo-topic-row{display:grid;grid-template-columns:1fr 2fr auto;gap:8px;align-items:start}
+.memo-topic-input{border:1px solid #ddd;border-radius:6px;padding:6px 8px;font-size:13px;width:100%;font-family:inherit}
+.memo-topic-input:focus{outline:none;border-color:#C8102E}
+.memo-add-btn{display:inline-flex;align-items:center;gap:5px;background:#E6F1FB;color:#185FA5;border:none;border-radius:6px;padding:6px 12px;font-size:12px;font-weight:500;cursor:pointer;margin-top:.5rem}
+.memo-add-btn:hover{background:#d4eaf9}
+.memo-del-btn{background:none;border:none;cursor:pointer;color:#ccc;font-size:16px;padding:4px}
+.memo-del-btn:hover{color:#C8102E}
+.memo-period-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.memo-period-input{width:100%;border:1px solid #ddd;border-radius:6px;padding:6px 8px;font-size:13px;margin-top:3px;font-family:inherit}
+.memo-period-input:focus{outline:none;border-color:#C8102E}
+/* PRINT */
+@media print {
+  .access-gate,.loginPage,#loginPage,.chatbox,.topnav .search-wrap,
+  .role-badge,#adminActions,#taskAdminActions,#newsAdminActions,
+  #eventsAdminActions,#kpiAdminActions,#top3AdminActions,#prodAdminActions,
+  #prodTableAdminActions,#kpiEditModal,#prodTableEditForm,#top3EditForm,
+  #newsFormWork,#newsFormEvent,.sched-btn,.nf-btn,.gate-key,
+  .chatbox-start,.gpt-launch,.hero-link,
+  button { display:none !important; }
+  body { background:#fff !important; }
+  .page { padding:.5rem !important; max-width:100% !important; }
+  .drop-body { display:block !important; }
+  .prod-section-body { display:block !important; }
+  .hero { border-radius:0 !important; }
+  @page { margin:1cm; size:A4; }
+}
+/* CHATBOX /* CHATBOX */
+.chatbox{position:fixed;bottom:24px;right:24px;width:320px;background:#fff;border-radius:14px;border:1px solid #e0e0e0;box-shadow:0 8px 32px rgba(0,0,0,.18);flex-direction:column;z-index:8000;overflow:hidden;display:none}
+.chatbox.open{display:flex}
+.chatbox-head{background:#C8102E;color:#fff;padding:11px 14px;display:flex;align-items:center;justify-content:space-between}
+.chatbox-head-left{display:flex;align-items:center;gap:9px}
+.chatbox-avatar{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:14px}
+.chatbox-title-text{font-size:13px;font-weight:600}
+.chatbox-sub{font-size:11px;opacity:.8}
+.chatbox-close{background:none;border:none;color:#fff;font-size:18px;cursor:pointer;opacity:.8;padding:0;line-height:1}
+.chatbox-close:hover{opacity:1}
+.chatbox-body{padding:1.25rem;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;background:#f9f9f9}
+.chatbox-gpt-icon{width:44px;height:44px;border-radius:10px;background:#FCEBEB;color:#A32D2D;display:flex;align-items:center;justify-content:center;font-size:22px}
+.chatbox-gpt-name{font-size:14px;font-weight:600;color:#1a1a1a}
+.chatbox-gpt-desc{font-size:11px;color:#888}
+.chatbox-start{background:#C8102E;color:#fff;border:none;border-radius:7px;padding:9px 20px;font-size:13px;font-weight:500;cursor:pointer;margin-top:2px}
+.chatbox-start:hover{background:#a50d26}
+.chatbox-note{font-size:11px;color:#bbb}
+</style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage" style="position:fixed;top:0;left:0;width:100%;height:100%;background:#f0f0ee;display:flex;align-items:center;justify-content:center;z-index:99999">
+  <div style="background:#fff;border-radius:16px;padding:2.5rem;width:320px;text-align:center;box-shadow:0 4px 24px rgba(0,0,0,.12)">
+    <div style="width:52px;height:52px;background:#C8102E;border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem;font-size:24px;color:#fff;font-weight:700">Q</div>
+    <div style="font-size:18px;font-weight:700;color:#1a1a1a;margin-bottom:4px">IP Creation Hub</div>
+    <div style="font-size:13px;color:#888;margin-bottom:1.5rem">Enter your admin PIN or view only</div>
+    <input id="pinInput" type="password" maxlength="6" inputmode="numeric" pattern="[0-9]*"
+      style="width:100%;text-align:center;font-size:28px;letter-spacing:12px;border:2px solid #e0e0e0;border-radius:10px;padding:10px;outline:none;margin-bottom:.5rem;font-family:monospace"
+      placeholder="••••••"
+      oninput="handlePinInput(this.value)"
+      onkeydown="if(event.key==='Enter')checkPinInput()"
+    />
+    <div id="pinError" style="font-size:12px;color:#C8102E;min-height:18px;margin-bottom:.75rem"></div>
+    <button onclick="checkPinInput()" style="width:100%;background:#C8102E;color:#fff;border:none;border-radius:8px;padding:11px;font-size:14px;font-weight:600;cursor:pointer;margin-bottom:.75rem">
+      Enter as Admin
+    </button>
+    <button onclick="enterViewer()" style="width:100%;background:#f0f0f0;color:#555;border:none;border-radius:8px;padding:11px;font-size:14px;font-weight:500;cursor:pointer">
+      &#x1F441; View Only — No PIN needed
+    </button>
+  </div>
+</div>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <div class="topnav-left">
+    <div class="topnav-logo">QIMA</div>
+    <div class="topnav-title">IP Creation Hub</div>
+  </div>
+  <div class="topnav-right">
+    <div class="search-wrap">
+      <span class="search-icon">&#x1F50D;</span>
+      <input class="search-input" id="searchInput" type="text" placeholder="Search sections, portals, tools..." oninput="doSearch(this.value)" onblur="setTimeout(()=>closeSearch(),200)">
+      <div class="search-results" id="searchResults"></div>
+    </div>
+    <span class="role-badge" id="roleBadge"></span>
+    <button id="printPdfBtn" onclick="printAsPDF()" style="display:none;background:#1a1a1a;color:#fff;border:none;border-radius:6px;padding:6px 14px;font-size:12px;font-weight:500;cursor:pointer;align-items:center;gap:5px">&#x1F4E5; Print as PDF</button>
+    <span style="font-size:12px;color:#888">QIMA Cebu &middot; IP Creation</span>
+  </div>
+</nav>
+
+<div class="page">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-top">
+      <div>
+        <div class="hero-badge">QIMA &middot; IP Creation</div>
+        <h1>IP Creation Hub</h1>
+        <p>Operations dashboard for HL &amp; SL teams</p>
+      </div>
+      <div class="hero-meta">Last updated: Jun 11, 2026<br>Team lead: Regie Ursal</div>
+    </div>
+    <div class="hero-links">
+      <a class="hero-link" href="#news">&#x1F4E3; News</a>
+      <a class="hero-link" href="#kpi">&#x1F4CA; KPIs</a>
+      <a class="hero-link" href="#gpt">&#x2728; GPT Tools</a>
+      <a class="hero-link" href="#portals">&#x1F310; Portals</a>
+      <a class="hero-link" href="#dashboards">&#x1F4C8; Dashboards</a>
+      <a class="hero-link" href="#tools">&#x1F517; Tools</a>
+      <a class="hero-link" href="#schedule">&#x1F4C5; Schedule</a>
+      <a class="hero-link" href="#tasks">&#x1F4CB; Tasks</a>
+    </div>
+  </div>
+
+  <!-- NEWS & ANNOUNCEMENTS -->
+  <div class="news-bar" id="news">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem">
+      <!-- LEFT: Claims & Work News -->
+      <div>
+        <div class="news-bar-header">
+          <div class="news-bar-title">&#x1F4E3; Claims &amp; Work News</div>
+          <div class="news-bar-actions" id="newsAdminActions">
+            <button class="nf-btn nf-add" onclick="toggleNewsForm('work')">+ Add</button>
+          </div>
+        </div>
+        <div class="news-form" id="newsFormWork">
+          <input type="text" id="newsTitleWork" placeholder="Headline (required)" />
+          <input type="url" id="newsLinkWork" placeholder="Link to screenshot or URL (optional)" />
+          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px">
+            <button class="nf-btn nf-cancel" onclick="toggleNewsForm('work')">Cancel</button>
+            <button class="nf-btn nf-add" onclick="addNews('work')">Post</button>
+          </div>
+        </div>
+        <div class="news-scroll" id="newsScrollWork">
+          <div class="news-empty" id="newsEmptyWork">No news yet.</div>
+        </div>
+      </div>
+      <!-- RIGHT: Team Upcoming Events -->
+      <div style="border-left:1px solid #f0f0f0;padding-left:1.25rem">
+        <div class="news-bar-header">
+          <div class="news-bar-title">&#x1F4C5; Team Upcoming Events</div>
+          <div class="news-bar-actions" id="eventsAdminActions">
+            <button class="nf-btn nf-add" onclick="toggleNewsForm('event')">+ Add</button>
+          </div>
+        </div>
+        <div class="news-form" id="newsFormEvent">
+          <input type="text" id="newsTitleEvent" placeholder="Event title (required)" />
+          <input type="text" id="newsDateEvent" placeholder="Event date/time (e.g. Jun 15, 2PM)" />
+          <input type="url" id="newsLinkEvent" placeholder="Link (optional)" />
+          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px">
+            <button class="nf-btn nf-cancel" onclick="toggleNewsForm('event')">Cancel</button>
+            <button class="nf-btn nf-add" onclick="addNews('event')">Post</button>
+          </div>
+        </div>
+        <div class="news-scroll" id="newsScrollEvent">
+          <div class="news-empty" id="newsEmptyEvent">No upcoming events.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPI -->
+  <div id="kpi" style="margin-bottom:1.5rem">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem;flex-wrap:wrap;gap:8px">
+      <div class="section-label" style="margin-bottom:0">Last week performance</div>
+      <div id="kpiAdminActions" style="display:none">
+        <button class="sched-btn sched-btn-red" style="font-size:11px;padding:5px 12px" onclick="toggleKpiEdit()">&#x270F; Update KPIs</button>
+      </div>
+    </div>
+    <div class="kpi-grid" id="kpiGrid">
+      <div class="kpi-card" id="kc-ipontime"><div class="kpi-label">IP on-time rate</div><div class="kpi-value" id="kv-ipontime">—</div><div class="kpi-sub" id="ks-ipontime">Target: 98.5%</div></div>
+      <div class="kpi-card" id="kc-fdfirst"><div class="kpi-label">Freshdesk first reply</div><div class="kpi-value" id="kv-fdfirst">—</div><div class="kpi-sub" id="ks-fdfirst">Target: 96%</div></div>
+      <div class="kpi-card" id="kc-fdres"><div class="kpi-label">Freshdesk resolution</div><div class="kpi-value" id="kv-fdres">—</div><div class="kpi-sub" id="ks-fdres">Target: 96%</div></div>
+      <div class="kpi-card" id="kc-prod"><div class="kpi-label">Productivity</div><div class="kpi-value" id="kv-prod">—</div><div class="kpi-sub" id="ks-prod">credits/hr &middot; Target: 16</div></div>
+      <div class="kpi-card" id="kc-claim"><div class="kpi-label">Claim rate (MTD)</div><div class="kpi-value" id="kv-claim">—</div><div class="kpi-sub" id="ks-claim">Target: 0.020%</div></div>
+    </div>
+    <!-- KPI Edit Modal -->
+    <div id="kpiEditModal" style="display:none;background:#f9f9f9;border:1px solid #e8e8e8;border-radius:10px;padding:1rem;margin-top:.75rem">
+      <div style="font-size:12px;font-weight:600;color:#888;margin-bottom:.75rem;text-transform:uppercase;letter-spacing:.5px">Update Last Week KPIs</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-bottom:1rem">
+        <div><label style="font-size:11px;color:#888">IP On-Time Rate (%)</label><input id="ki-ipontime" type="number" step="0.1" style="width:100%;border:1px solid #ddd;border-radius:6px;padding:6px 8px;font-size:13px;margin-top:3px" placeholder="e.g. 98.2"/></div>
+        <div><label style="font-size:11px;color:#888">Freshdesk First Reply (%)</label><input id="ki-fdfirst" type="number" step="0.1" style="width:100%;border:1px solid #ddd;border-radius:6px;padding:6px 8px;font-size:13px;margin-top:3px" placeholder="e.g. 96.5"/></div>
+        <div><label style="font-size:11px;color:#888">Freshdesk Resolution (%)</label><input id="ki-fdres" type="number" step="0.1" style="width:100%;border:1px solid #ddd;border-radius:6px;padding:6px 8px;font-size:13px;margin-top:3px" placeholder="e.g. 95.0"/></div>
+        <div><label style="font-size:11px;color:#888">Productivity (credits/hr)</label><input id="ki-prod" type="number" step="0.1" style="width:100%;border:1px solid #ddd;border-radius:6px;padding:6px 8px;font-size:13px;margin-top:3px" placeholder="e.g. 16.4"/></div>
+        <div><label style="font-size:11px;color:#888">Claim Rate MTD (%)</label><input id="ki-claim" type="number" step="0.001" style="width:100%;border:1px solid #ddd;border-radius:6px;padding:6px 8px;font-size:13px;margin-top:3px" placeholder="e.g. 0.026"/></div>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button class="sched-btn sched-btn-gray" onclick="toggleKpiEdit()">Cancel</button>
+        <button class="sched-btn sched-btn-red" onclick="saveKpis()">&#x2713; Save &amp; Update Charts</button>
+      </div>
+    </div>
+    <!-- PERFORMANCE ANALYSIS -->
+    <div style="margin-top:.5rem;display:grid;grid-template-columns:repeat(5,1fr);gap:10px">
+      <div id="kpiChart0" style="background:#fff;border:1px solid #e8e8e8;border-radius:10px;padding:.875rem 1rem"></div>
+      <div id="kpiChart1" style="background:#fff;border:1px solid #e8e8e8;border-radius:10px;padding:.875rem 1rem"></div>
+      <div id="kpiChart2" style="background:#fff;border:1px solid #e8e8e8;border-radius:10px;padding:.875rem 1rem"></div>
+      <!-- TOP 3 inline card - slot 4, aligns with Productivity KPI -->
+      <div id="top3InlineCard" style="background:#fff;border:1.5px solid #e8e8e8;border-radius:10px;padding:.875rem 1rem">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem">
+          <span style="font-size:12px;font-weight:600;color:#1a1a1a">&#x1F3C6; Top 3 Productivity</span>
+          <div id="top3AdminActions" style="display:none"><button class="sched-btn sched-btn-gray" style="font-size:10px;padding:3px 8px" onclick="toggleTop3Edit()">&#x270F;</button></div>
+        </div>
+        <div id="top3Display"><div style="text-align:center;color:#bbb;font-size:11px;padding:.5rem">Admin can set</div></div>
+        <div id="top3EditForm" style="display:none;margin-top:.5rem">
+          <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px">
+            <div style="display:flex;align-items:center;gap:6px"><span style="font-size:14px">&#x1F947;</span><input id="p1name" type="text" placeholder="Name" style="flex:1;border:1px solid #ddd;border-radius:5px;padding:4px 7px;font-size:11px"/><input id="p1val" type="text" placeholder="Score" style="width:60px;border:1px solid #ddd;border-radius:5px;padding:4px 7px;font-size:11px"/></div>
+            <div style="display:flex;align-items:center;gap:6px"><span style="font-size:14px">&#x1F948;</span><input id="p2name" type="text" placeholder="Name" style="flex:1;border:1px solid #ddd;border-radius:5px;padding:4px 7px;font-size:11px"/><input id="p2val" type="text" placeholder="Score" style="width:60px;border:1px solid #ddd;border-radius:5px;padding:4px 7px;font-size:11px"/></div>
+            <div style="display:flex;align-items:center;gap:6px"><span style="font-size:14px">&#x1F949;</span><input id="p3name" type="text" placeholder="Name" style="flex:1;border:1px solid #ddd;border-radius:5px;padding:4px 7px;font-size:11px"/><input id="p3val" type="text" placeholder="Score" style="width:60px;border:1px solid #ddd;border-radius:5px;padding:4px 7px;font-size:11px"/></div>
+          </div>
+          <div style="display:flex;gap:6px;justify-content:flex-end">
+            <button class="sched-btn sched-btn-gray" style="font-size:11px;padding:4px 10px" onclick="toggleTop3Edit()">Cancel</button>
+            <button class="sched-btn sched-btn-red" style="font-size:11px;padding:4px 10px" onclick="saveTop3()">&#x2713; Save</button>
+          </div>
+        </div>
+      </div>
+      <!-- Claim Rate MTD chart - slot 5 -->
+      <div id="kpiChart3" style="background:#fff;border:1px solid #e8e8e8;border-radius:10px;padding:.875rem 1rem"></div>
+    </div>
+
+  </div>
+
+  <!-- TEAM PRODUCTIVITY TABLE -->
+  <div class="prod-section" id="prodTableSection">
+    <div class="prod-section-header" onclick="toggleProdTable()">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="width:32px;height:32px;background:#EAF3DE;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:16px">&#x1F4C8;</div>
+        <div>
+          <div class="prod-section-title">Last Week IP Team Productivity</div>
+          <div style="font-size:12px;color:#888;margin-top:1px" id="prodTableMeta">Click to expand</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div id="prodTableAdminActions" style="display:none" onclick="event.stopPropagation()">
+          <button class="sched-btn sched-btn-gray" style="font-size:11px;padding:5px 12px" onclick="toggleProdTableEdit()">&#x270F; Edit</button>
+        </div>
+        <span id="prodTableChev" style="color:#aaa;font-size:14px;transition:transform .2s">&#x25BE;</span>
+      </div>
+    </div>
+    <div class="prod-section-body" id="prodTableBody">
+      <!-- Edit Form -->
+      <div id="prodTableEditForm" style="display:none;background:#f9f9f9;border:1px solid #e8e8e8;border-radius:8px;padding:1rem;margin-top:.75rem;margin-bottom:.75rem">
+        <div style="font-size:11px;font-weight:600;color:#888;margin-bottom:.75rem;text-transform:uppercase;letter-spacing:.5px">Update Team Productivity</div>
+        <div style="margin-bottom:.75rem">
+          <label style="font-size:11px;color:#888">Week (e.g. Jun 2 - Jun 8)</label>
+          <input id="prodTableWeek" type="text" style="width:100%;border:1px solid #ddd;border-radius:6px;padding:6px 8px;font-size:13px;margin-top:3px"/>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-bottom:.75rem" id="prodTableInputs"></div>
+        <div style="display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap">
+          <button class="sched-btn" style="background:#E6F1FB;color:#185FA5;font-size:11px;padding:5px 12px" onclick="addProdRow()">+ Add Member</button>
+          <div style="display:flex;gap:8px">
+            <button class="sched-btn sched-btn-gray" onclick="cancelProdTableEdit()">Cancel</button>
+            <button class="sched-btn sched-btn-red" onclick="saveProdTable()">&#x2713; Save</button>
+          </div>
+        </div>
+      </div>
+      <!-- Table Display -->
+      <div id="prodTableDisplay">
+        <div style="text-align:center;color:#bbb;font-size:13px;padding:1.5rem">No data yet. Admin can add productivity scores.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GPT TOOLS -->
+  <div id="gpt" style="margin-bottom:1.5rem">
+    <div class="section-label">QIMA GPT tools</div>
+    <div class="gpt-grid">
+      <div class="gpt-btn"><div class="gpt-icon">&#x1F9EA;</div><div class="gpt-name">QIMA Test Integration</div><div class="gpt-sub">Test &amp; defect workflows</div><button class="gpt-launch" onclick="openChat(0)">Open Chat &#x1F4AC;</button></div>
+      <div class="gpt-btn"><div class="gpt-icon">&#x2753;</div><div class="gpt-name">IP Creation FAQ</div><div class="gpt-sub">Frequently asked questions</div><button class="gpt-launch" onclick="openChat(1)">Open Chat &#x1F4AC;</button></div>
+      <div class="gpt-btn"><div class="gpt-icon">&#x2705;</div><div class="gpt-name">Public Checklist</div><div class="gpt-sub">Will provide all public checklist needs</div><button class="gpt-launch" onclick="openChat(2)">Open Chat &#x1F4AC;</button></div>
+    </div>
+  </div>
+
+  <!-- QIMA PORTALS -->
+  <div id="portals" style="margin-bottom:1rem">
+    <div class="section-label">QIMA portals &amp; dashboards</div>
+    <div class="drop-section">
+      <div class="drop-header" onclick="toggleDrop('portalBody','portalChev')">
+        <div class="drop-header-left">
+          <div class="drop-icon di-red">&#x1F310;</div>
+          <div><div class="drop-title">QIMA Portals</div><div class="drop-sub">Direct access to all QIMA systems</div></div>
+        </div>
+        <span class="drop-chevron" id="portalChev">&#x25BE;</span>
+      </div>
+      <div class="drop-body" id="portalBody">
+        <div class="portal-grid">
+          <a class="portal-link" href="https://workspace.qima.com/" target="_blank"><div class="portal-link-icon">&#x1F4BC;</div><span class="portal-link-name">QIMA Workspace</span><span class="portal-link-arrow">&#x2197;</span></a>
+          <a class="portal-link" href="https://sso.qima.com/inspection/" target="_blank"><div class="portal-link-icon">&#x1F50D;</div><span class="portal-link-name">QIMA SSO</span><span class="portal-link-arrow">&#x2197;</span></a>
+          <a class="portal-link" href="https://app.qimaone.com/#/brd/home" target="_blank"><div class="portal-link-icon">&#x1F4CB;</div><span class="portal-link-name">QIMAone</span><span class="portal-link-arrow">&#x2197;</span></a>
+          <a class="portal-link" href="https://qimaone.retool.com/embedded/public/8468a65a-5777-4d5a-9fb0-abaef58bd9d5" target="_blank"><div class="portal-link-icon">&#x1F4DC;</div><span class="portal-link-name">QIMAone History</span><span class="portal-link-arrow">&#x2197;</span></a>
+          <a class="portal-link" href="https://sso.qima.com/checklist/" target="_blank"><div class="portal-link-icon">&#x2705;</div><span class="portal-link-name">QIMA Checklist Library</span><span class="portal-link-arrow">&#x2197;</span></a>
+          <a class="portal-link" href="https://sso.qima.com/claim-cloud/" target="_blank"><div class="portal-link-icon">&#x26A0;&#xFE0F;</div><span class="portal-link-name">QIMA Claims</span><span class="portal-link-arrow">&#x2197;</span></a>
+          <a class="portal-link" href="https://sso.qima.com/gi/" target="_blank"><div class="portal-link-icon">&#x1F4C4;</div><span class="portal-link-name">QIMA Client G.I</span><span class="portal-link-arrow">&#x2197;</span></a>
+          <a class="portal-link" href="https://sso.qima.com/back-office/companies/search" target="_blank"><div class="portal-link-icon">&#x1F3E2;</div><span class="portal-link-name">QIMA Customer</span><span class="portal-link-arrow">&#x2197;</span></a>
+          <a class="portal-link" href="https://sso.qima.com/inspection/report-portal" target="_blank"><div class="portal-link-icon">&#x1F4CA;</div><span class="portal-link-name">QIMA Report Portal</span><span class="portal-link-arrow">&#x2197;</span></a>
+          <a class="portal-link" href="https://sso.qima.com/inspection/skipprocess" target="_blank"><div class="portal-link-icon">&#x23ED;&#xFE0F;</div><span class="portal-link-name">QIMA Report Skip Portal</span><span class="portal-link-arrow">&#x2197;</span></a>
+          <a class="portal-link" href="https://sso.qima.com/inspection/uploadZip" target="_blank"><div class="portal-link-icon">&#x1F4E6;</div><span class="portal-link-name">QIMA Report Zip Upload</span><span class="portal-link-arrow">&#x2197;</span></a>
+          <a class="portal-link" href="https://academy.qima.com/start" target="_blank"><div class="portal-link-icon">&#x1F393;</div><span class="portal-link-name">QIMA Academy</span><span class="portal-link-arrow">&#x2197;</span></a>
+        </div>
+      </div>
+    </div>
+
+    <!-- QIMA DASHBOARDS -->
+    <div class="drop-section" id="dashboards">
+      <div class="drop-header" onclick="toggleDrop('dashBody','dashChev')">
+        <div class="drop-header-left">
+          <div class="drop-icon di-blue">&#x1F4C8;</div>
+          <div><div class="drop-title">QIMA Dashboards</div><div class="drop-sub">Performance &amp; analytics dashboards</div></div>
+        </div>
+        <span class="drop-chevron" id="dashChev">&#x25BE;</span>
+      </div>
+      <div class="drop-body" id="dashBody">
+        <div class="portal-grid">
+          <a class="portal-link" href="https://dashboards.qima.com/#/views/ClaimsDashboard/ClaimRateOverview/0a5f614d-06e4-4429-a9e1-74519ff65738/RegieOrdervalidation?:iid=1" target="_blank"><div class="portal-link-icon portal-link-blue">&#x26A0;&#xFE0F;</div><span class="portal-link-name">Dashboard Claims</span><span class="portal-link-arrow">&#x2197;</span></a>
+          <a class="portal-link" href="https://dashboards.qima.com/#/views/FreshdeskDashboard/Freshdeskoverviewperformances?:iid=1" target="_blank"><div class="portal-link-icon portal-link-blue">&#x1F3A7;</div><span class="portal-link-name">Dashboard Freshdesk</span><span class="portal-link-arrow">&#x2197;</span></a>
+          <a class="portal-link" href="https://dashboards.qima.com/#/views/OrderIPExpertisePerformancesAnalysis/Orderreviewdetails?:iid=2" target="_blank"><div class="portal-link-icon portal-link-blue">&#x1F4C8;</div><span class="portal-link-name">Dashboard Expertise Performances</span><span class="portal-link-arrow">&#x2197;</span></a>
+          <a class="portal-link" href="https://dashboards.qima.com/#/views/Protocolpendingorderstotrack/Overview?:iid=2" target="_blank"><div class="portal-link-icon portal-link-blue">&#x1F4CB;</div><span class="portal-link-name">Dashboard Order Review</span><span class="portal-link-arrow">&#x2197;</span></a>
+          <a class="portal-link" href="https://dashboards.qima.com/#/views/OrderIPExpertisePerformancesAnalysis/IPcreationdetails/2220f85f-debe-414c-b0ff-23c8a4ee9678/IPcreation?:iid=3" target="_blank"><div class="portal-link-icon portal-link-blue">&#x1F4DD;</div><span class="portal-link-name">Dashboard IP Review</span><span class="portal-link-arrow">&#x2197;</span></a>
+          <a class="portal-link" href="https://dashboards.qima.com/#/views/ProductivityDashboard/ProductivityOverviewTable/ad790c3f-200a-4e3c-9fb7-486b017e68cb/RegiesIPcreation?:iid=1" target="_blank"><div class="portal-link-icon portal-link-blue">&#x23F1;&#xFE0F;</div><span class="portal-link-name">Dashboard Productivity</span><span class="portal-link-arrow">&#x2197;</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOOLS -->
+  <div id="tools" style="margin-bottom:1.5rem">
+    <div class="section-label">Tools &amp; resources</div>
+    <div class="tools-grid">
+      <a class="tool-item" href="https://qima-operations.freshdesk.com/" target="_blank"><div class="tool-icon ti-amber">&#x1F3A7;</div><div><div class="tool-name">Freshdesk</div><div class="tool-desc">Ticket management</div></div><span class="tool-arrow">&#x2197;</span></a>
+      <a class="tool-item" href="https://ainsp.sharepoint.com/Inspection/protocol/Shared%20Documents/Forms/By%20Document%20types.aspx?viewpath=%2FInspection%2Fprotocol%2FShared%20Documents%2FForms%2FBy%20Document%20types%2Easpx" target="_blank"><div class="tool-icon ti-blue">&#x1F4C2;</div><div><div class="tool-name">SharePoint</div><div class="tool-desc">Documents &amp; files</div></div><span class="tool-arrow">&#x2197;</span></a>
+    </div>
+  </div>
+
+  <!-- SCHEDULE -->
+  <div class="card" id="schedule" style="margin-bottom:1.5rem">
+    <div class="sched-header">
+      <div>
+        <div class="section-label">Team schedule</div>
+        <div class="sched-week">This week&apos;s schedule</div>
+      </div>
+      <div id="adminActions" style="display:none;gap:8px;align-items:center;flex-wrap:wrap">
+        <label class="sched-btn sched-btn-red" style="cursor:pointer">&#x1F4F7; Upload Screenshot<input type="file" accept="image/*" style="display:none" onchange="uploadSchedImg(this)"></label>
+        <button class="sched-btn sched-btn-gray" onclick="clearSchedImg()" id="clearSchedBtn" style="display:none">&#x1F5D1; Clear</button>
+        <button class="sched-btn" style="background:#0F6E56;color:#fff;display:none" id="saveFileBtn" onclick="buildAndDownload()">&#x2B07; Save &amp; Download</button>
+      </div>
+    </div>
+    <div id="schedBody"><div class="sched-empty"><div class="sched-empty-icon">&#x1F4C5;</div>No schedule uploaded yet. Admin can upload a screenshot.</div></div>
+  </div>
+
+  <!-- TASK -->
+  <div class="card" id="tasks" style="margin-bottom:1.5rem">
+    <div class="sched-header">
+      <div>
+        <div class="section-label">Task</div>
+        <div class="sched-week" id="taskLabel">Team tasks &amp; assignments</div>
+      </div>
+      <div id="taskAdminActions" style="display:none;gap:8px;align-items:center;flex-wrap:wrap">
+        <label class="sched-btn sched-btn-red" style="cursor:pointer">&#x1F4F7; Upload Screenshot<input type="file" accept="image/*,.pdf,.xlsx,.xls,.docx,.doc,.pptx,.csv,.txt" style="display:none" onchange="uploadTask(this)"></label>
+        <button class="sched-btn sched-btn-gray" onclick="clearTask()" id="clearTaskBtn" style="display:none">&#x1F5D1; Clear</button>
+        <button class="sched-btn" style="background:#0F6E56;color:#fff;display:none" id="saveTaskFileBtn" onclick="buildAndDownload()">&#x2B07; Save &amp; Download</button>
+      </div>
+    </div>
+    <div id="taskBody"><div class="sched-empty"><div class="sched-empty-icon">&#x1F4CB;</div>No task file uploaded yet. Admin can upload an image or document.</div></div>
+  </div>
+
+
+  <!-- WEEKLY MEMO (Admin only) -->
+  <div class="memo-section" id="weeklyMemo">
+    <div class="memo-header" onclick="toggleMemo()">
+      <div>
+        <div class="memo-title">&#x1F4DD; Weekly Memo</div>
+        <div class="memo-date" id="memoDateLabel"></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="font-size:12px;opacity:.7">Click to expand / collapse</span>
+        <span id="memoChev" style="font-size:16px;transition:transform .2s">&#x25BE;</span>
+      </div>
+    </div>
+    <div class="memo-body" id="memoBody">
+
+      <!-- 1. LAST WEEK PERFORMANCE (auto-populated) -->
+      <div class="memo-subsection">
+        <div class="memo-sub-title">1. Last Week Performance</div>
+        <div id="memoLWP" class="memo-kpi-grid"></div>
+      </div>
+
+      <!-- 2. MTD PERFORMANCE -->
+      <div class="memo-subsection">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem;padding-bottom:.5rem;border-bottom:1px solid #f0f0f0">
+          <div class="memo-sub-title" style="margin-bottom:0;border:none;padding:0">2. Month to Date Performance</div>
+          <button class="sched-btn sched-btn-gray" style="font-size:11px;padding:4px 10px" onclick="toggleMTDEdit()">&#x270F; Edit</button>
+        </div>
+        <div id="mtdDisplay" class="memo-kpi-grid"></div>
+        <div id="mtdEditForm" style="display:none">
+          <div class="memo-period-grid" id="mtdInputs"></div>
+          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:.75rem">
+            <button class="sched-btn sched-btn-gray" onclick="toggleMTDEdit()">Cancel</button>
+            <button class="sched-btn sched-btn-red" onclick="saveMTD()">&#x2713; Save</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. YTD PERFORMANCE -->
+      <div class="memo-subsection">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem;padding-bottom:.5rem;border-bottom:1px solid #f0f0f0">
+          <div class="memo-sub-title" style="margin-bottom:0;border:none;padding:0">3. Year to Date Performance</div>
+          <button class="sched-btn sched-btn-gray" style="font-size:11px;padding:4px 10px" onclick="toggleYTDEdit()">&#x270F; Edit</button>
+        </div>
+        <div id="ytdDisplay" class="memo-kpi-grid"></div>
+        <div id="ytdEditForm" style="display:none">
+          <div class="memo-period-grid" id="ytdInputs"></div>
+          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:.75rem">
+            <button class="sched-btn sched-btn-gray" onclick="toggleYTDEdit()">Cancel</button>
+            <button class="sched-btn sched-btn-red" onclick="saveYTD()">&#x2713; Save</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. URGENT TOPICS -->
+      <div class="memo-subsection">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem;padding-bottom:.5rem;border-bottom:1px solid #f0f0f0">
+          <div class="memo-sub-title" style="margin-bottom:0;border:none;padding:0">4. Urgent Topics</div>
+          <button class="memo-add-btn" onclick="addMemoTopic('urgent')">+ Add Topic</button>
+        </div>
+        <div class="memo-editable-list" id="urgentList"></div>
+      </div>
+
+      <!-- 5. PROJECT / TASK -->
+      <div class="memo-subsection">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem;padding-bottom:.5rem;border-bottom:1px solid #f0f0f0">
+          <div class="memo-sub-title" style="margin-bottom:0;border:none;padding:0">5. Project / Task</div>
+          <button class="memo-add-btn" onclick="addMemoTopic('project')">+ Add</button>
+        </div>
+        <div class="memo-editable-list" id="projectList"></div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;margin-top:1rem">
+        <button class="sched-btn sched-btn-red" onclick="saveMemo()">&#x2713; Save Memo &amp; Download</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->  <!-- FOOTER -->
+  <div class="footer">
+    <div class="footer-text">IP Creation Team &middot; QIMA Cebu &middot; Last updated Jun 11, 2026</div>
+    <div class="footer-text">Team lead: Regie Ursal </div>
+  </div>
+</div>
+
+<!-- CHATBOX -->
+<div class="chatbox" id="chatbox">
+  <div class="chatbox-head">
+    <div class="chatbox-head-left">
+      <div class="chatbox-avatar" id="cbAvatar">&#x1F9EA;</div>
+      <div><div class="chatbox-title-text" id="cbTitle">QIMA GPT</div><div class="chatbox-sub">QIMA AI Assistant</div></div>
+    </div>
+    <button class="chatbox-close" onclick="closeChat()">&#x2715;</button>
+  </div>
+  <div class="chatbox-body">
+    <div class="chatbox-gpt-icon" id="cbIcon">&#x1F9EA;</div>
+    <div class="chatbox-gpt-name" id="cbName"></div>
+    <div class="chatbox-gpt-desc" id="cbDesc"></div>
+    <button class="chatbox-start" onclick="startChat()">Start Conversation &#x1F4AC;</button>
+    <div class="chatbox-note">Opens in a chat-sized window</div>
+  </div>
+</div>
+
+<script>
+const ADMIN_PIN='052391';
+const GPTURLS=['https://qimagpt.qima.com/c/new?agent_id=agent_j4kB29Kf8wmMr5zpesKIL','https://qimagpt.qima.com/c/new?agent_id=agent_FYnx-wj5kAJ1KtipfzDW-','https://qimagpt.qima.com/c/new?agent_id=agent_MJuzNGIEZDDIXIELZVb6T'];
+const GPTS=[{name:'QIMA Test Integration',desc:'Test & defect workflows',icon:'&#x1F9EA;'},{name:'IP Creation FAQ',desc:'Frequently asked questions',icon:'&#x2753;'},{name:'Public Checklist',desc:'Will provide all public checklist needs',icon:'&#x2705;'}];
+const NEWS_KEY_WORK='ip_hub_news_work_v2';
+const NEWS_KEY_EVENT='ip_hub_news_event_v2';
+const KPI_HIST_KEY='ip_hub_kpi_hist_v1';
+const TOP3_KEY='ip_hub_top3_v1';
+const PROD_KEY='ip_hub_prod_v1';
+const PROD_TABLE_KEY='ip_hub_prod_table_v1';
+const MEMO_KEY='ip_hub_memo_v1';
+let role=null,curChatUrl='';
+let newsWork=[],newsEvent=[],kpiHistory=[],top3Data={},prodData={members:[],week:''},prodTableData={members:[],week:''},memoData={mtd:{},ytd:{},urgent:[],project:[]};
+
+// LOGIN
+function handlePinInput(val){document.getElementById('pinInput').value=val.replace(/[^0-9]/g,'');document.getElementById('pinError').textContent='';}
+function checkPinInput(){
+  var val=document.getElementById('pinInput').value;
+  if(val===ADMIN_PIN){role='admin';enterHub();}
+  else{document.getElementById('pinError').textContent='Incorrect PIN. Try again.';document.getElementById('pinInput').value='';}
+}
+function enterViewer(){role='viewer';enterHub();}
+function enterHub(){
+  var lp=document.getElementById('loginPage');if(lp)lp.style.display='none';
+  var b=document.getElementById('roleBadge');
+  if(b){b.innerHTML=role==='admin'?'Admin':'Viewer';b.className='role-badge '+(role==='admin'?'badge-admin':'badge-viewer');b.style.display='inline-flex';}
+  if(role==='admin'){
+    ['adminActions','taskAdminActions','newsAdminActions','eventsAdminActions','kpiAdminActions','top3AdminActions','prodAdminActions','prodTableAdminActions'].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display='flex';});
+    var pb=document.getElementById('printPdfBtn');if(pb)pb.style.display='inline-flex';
+    var memo=document.getElementById('weeklyMemo');if(memo)memo.classList.add('admin-visible');
+  }
+  loadAll();
+}
+
+// SEARCH
+var SEARCH_INDEX=[
+  {label:'News & Announcements',anchor:'#news',cat:'Section'},
+  {label:'Key Metrics / KPIs',anchor:'#kpi',cat:'Section'},
+  {label:'QIMA GPT Tools',anchor:'#gpt',cat:'Section'},
+  {label:'QIMA Portals',anchor:'#portals',cat:'Section'},
+  {label:'QIMA Workspace',anchor:'https://workspace.qima.com/',cat:'Portal',ext:true},
+  {label:'QIMA SSO',anchor:'https://sso.qima.com/inspection/',cat:'Portal',ext:true},
+  {label:'QIMAone',anchor:'https://app.qimaone.com/#/brd/home',cat:'Portal',ext:true},
+  {label:'QIMAone History',anchor:'https://qimaone.retool.com/embedded/public/8468a65a-5777-4d5a-9fb0-abaef58bd9d5',cat:'Portal',ext:true},
+  {label:'QIMA Checklist Library',anchor:'https://sso.qima.com/checklist/',cat:'Portal',ext:true},
+  {label:'QIMA Claims',anchor:'https://sso.qima.com/claim-cloud/',cat:'Portal',ext:true},
+  {label:'QIMA Client G.I',anchor:'https://sso.qima.com/gi/',cat:'Portal',ext:true},
+  {label:'QIMA Customer',anchor:'https://sso.qima.com/back-office/companies/search',cat:'Portal',ext:true},
+  {label:'QIMA Report Portal',anchor:'https://sso.qima.com/inspection/report-portal',cat:'Portal',ext:true},
+  {label:'QIMA Report Skip Portal',anchor:'https://sso.qima.com/inspection/skipprocess',cat:'Portal',ext:true},
+  {label:'QIMA Report Zip Upload',anchor:'https://sso.qima.com/inspection/uploadZip',cat:'Portal',ext:true},
+  {label:'QIMA Academy',anchor:'https://academy.qima.com/start',cat:'Portal',ext:true},
+  {label:'QIMA Dashboards',anchor:'#dashboards',cat:'Section'},
+  {label:'Dashboard Claims',anchor:'https://dashboards.qima.com',cat:'Dashboard',ext:true},
+  {label:'Dashboard Freshdesk',anchor:'https://dashboards.qima.com',cat:'Dashboard',ext:true},
+  {label:'Tools & Resources',anchor:'#tools',cat:'Section'},
+  {label:'Freshdesk',anchor:'https://qima-operations.freshdesk.com/',cat:'Tool',ext:true},
+  {label:'SharePoint',anchor:'https://ainsp.sharepoint.com',cat:'Tool',ext:true},
+  {label:'Team Schedule',anchor:'#schedule',cat:'Section'},
+  {label:'Task',anchor:'#tasks',cat:'Section'},
+  {label:'Weekly Memo',anchor:'#weeklyMemo',cat:'Section'}
+];
+function doSearch(q){
+  var res=document.getElementById('searchResults');
+  if(!q||q.length<2){res.classList.remove('open');return;}
+  var matches=SEARCH_INDEX.filter(function(i){return i.label.toLowerCase().indexOf(q.toLowerCase())>=0;}).slice(0,8);
+  if(!matches.length){res.classList.remove('open');return;}
+  res.innerHTML=matches.map(function(m){return '<div class="search-result-item" onclick="goSearch(\''+m.anchor+'\','+(m.ext?'true':'false')+')"><span>'+m.label+'</span><span class="search-result-cat">'+m.cat+'</span></div>';}).join('');
+  res.classList.add('open');
+}
+function goSearch(anchor,ext){closeSearch();document.getElementById('searchInput').value='';if(ext){window.open(anchor,'_blank');}else{var el=document.querySelector(anchor);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}}
+function closeSearch(){document.getElementById('searchResults').classList.remove('open');}
+
+// DROPDOWNS
+function toggleDrop(bodyId,chevId){var b=document.getElementById(bodyId),ch=document.getElementById(chevId);b.classList.toggle('open');ch.classList.toggle('open');}
+
+// NEWS
+function loadNews(){
+  try{var w=localStorage.getItem(NEWS_KEY_WORK);if(w)newsWork=JSON.parse(w);}catch(e){}
+  try{var ev=localStorage.getItem(NEWS_KEY_EVENT);if(ev)newsEvent=JSON.parse(ev);}catch(e){}
+  if(window.__NEWS_WORK&&window.__NEWS_WORK.length)newsWork=window.__NEWS_WORK;
+  if(window.__NEWS_EVENT&&window.__NEWS_EVENT.length)newsEvent=window.__NEWS_EVENT;
+  renderNews('work');renderNews('event');
+}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+function saveNews(type){try{localStorage.setItem(type==='work'?NEWS_KEY_WORK:NEWS_KEY_EVENT,JSON.stringify(type==='work'?newsWork:newsEvent));}catch(e){}}
+function renderNews(type){
+  var items=type==='work'?newsWork:newsEvent;
+  var scrollEl=document.getElementById('newsScroll'+cap(type));
+  if(!scrollEl)return;
+  if(!items||!items.length){scrollEl.innerHTML='<div class="news-empty">'+(type==='work'?'No news yet.':'No upcoming events.')+'</div>';return;}
+  scrollEl.innerHTML=items.slice().reverse().map(function(n,i){
+    var idx=items.length-1-i;
+    var inner=n.link?'<a href="'+n.link+'" target="_blank" class="news-text">'+n.title+' &#x2197;</a>':'<span class="news-text">'+n.title+'</span>';
+    var extra=(type==='event'&&n.eventDate)?'<div style="font-size:11px;color:#C8102E;font-weight:500;margin-top:2px">&#x1F4C5; '+n.eventDate+'</div>':'';
+    var del=role==='admin'?'<button onclick="delNews(\''+type+'\','+idx+')" style="background:none;border:none;cursor:pointer;color:#ccc;font-size:14px;margin-left:4px;flex-shrink:0">&#x2715;</button>':'';
+    return '<div class="news-item"><div class="news-dot'+(i>=7?' old':'')+'"></div><div class="news-content">'+inner+extra+'<div class="news-meta">'+n.date+'</div></div>'+del+'</div>';
+  }).join('');
+}
+function toggleNewsForm(type){document.getElementById('newsForm'+cap(type)).classList.toggle('open');}
+function addNews(type){
+  var title=document.getElementById('newsTitle'+cap(type)).value.trim();if(!title)return;
+  var link=(document.getElementById('newsLink'+cap(type))||{value:''}).value.trim();
+  var evDate=document.getElementById('newsDate'+cap(type))?(document.getElementById('newsDate'+cap(type)).value.trim()):'';
+  var now=new Date();
+  var date=now.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+' '+now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+  var item={title:title,link:link,date:date};if(evDate)item.eventDate=evDate;
+  if(type==='work')newsWork.push(item);else newsEvent.push(item);
+  saveNews(type);
+  document.getElementById('newsTitle'+cap(type)).value='';
+  if(document.getElementById('newsLink'+cap(type)))document.getElementById('newsLink'+cap(type)).value='';
+  if(document.getElementById('newsDate'+cap(type)))document.getElementById('newsDate'+cap(type)).value='';
+  document.getElementById('newsForm'+cap(type)).classList.remove('open');
+  renderNews(type);buildAndDownload();
+}
+function delNews(type,i){if(type==='work')newsWork.splice(i,1);else newsEvent.splice(i,1);saveNews(type);renderNews(type);buildAndDownload();}
+
+// KPI
+function loadKpis(){
+  try{var s=localStorage.getItem(KPI_HIST_KEY);if(s)kpiHistory=JSON.parse(s);}catch(e){}
+  if(window.__KPI_HISTORY&&window.__KPI_HISTORY.length)kpiHistory=window.__KPI_HISTORY;
+  try{var t=localStorage.getItem(TOP3_KEY);if(t)top3Data=JSON.parse(t);}catch(e){}
+  if(window.__TOP3_DATA&&Object.keys(window.__TOP3_DATA).length)top3Data=window.__TOP3_DATA;
+  renderKpis();renderTop3();
+}
+function renderKpis(){
+  if(!kpiHistory.length)return;
+  var l=kpiHistory[kpiHistory.length-1];
+  var p=kpiHistory.length>1?kpiHistory[kpiHistory.length-2]:null;
+  function setK(id,val,target,lower,unit){
+    var ve=document.getElementById('kv-'+id);var se=document.getElementById('ks-'+id);
+    if(!ve||val===undefined||val==='')return;
+    ve.textContent=val+(unit||'');
+    var meets=lower?parseFloat(val)<=parseFloat(target):parseFloat(val)>=parseFloat(target);
+    var arr='';
+    if(p&&p[id]!==undefined){var d=parseFloat(val)-parseFloat(p[id]);arr=d>0?' up':d<0?' down':'';}
+    se.innerHTML='<span class="'+(meets?'good':'warn')+'">&#x25CF;</span> Target: '+target+'%'+arr;
+  }
+  setK('ipontime',l.ipontime,'98.5',false,'%');
+  setK('fdfirst',l.fdfirst,'96',false,'%');
+  setK('fdres',l.fdres,'96',false,'%');
+  setK('prod',l.prod,'16',false,' cr/hr');
+  setK('claim',l.claim,'0.020',true,'%');
+  renderCharts();
+}
+function toggleKpiEdit(){var m=document.getElementById('kpiEditModal');m.style.display=m.style.display==='none'?'block':'none';}
+function saveKpis(){
+  var now=new Date();
+  var entry={label:now.toLocaleDateString('en-US',{month:'short',day:'numeric'}),date:now.toISOString()};
+  ['ipontime','fdfirst','fdres','prod','claim'].forEach(function(k){var el=document.getElementById('ki-'+k);if(el&&el.value!=='')entry[k]=parseFloat(el.value);});
+  kpiHistory.push(entry);
+  try{localStorage.setItem(KPI_HIST_KEY,JSON.stringify(kpiHistory));}catch(e){}
+  document.getElementById('kpiEditModal').style.display='none';
+  renderKpis();buildAndDownload();
+}
+function renderCharts(){
+  if(!kpiHistory.length)return;
+  var metrics=[
+    {key:'ipontime',label:'IP On-Time Rate',target:98.5,unit:'%',lower:false},
+    {key:'fdfirst',label:'Freshdesk First Reply',target:96,unit:'%',lower:false},
+    {key:'fdres',label:'Freshdesk Resolution',target:96,unit:'%',lower:false},
+    {key:'claim',label:'Claim Rate MTD',target:0.020,unit:'%',lower:true}
+  ];
+  metrics.forEach(function(m,idx){
+    var ct=document.getElementById('kpiChart'+idx);if(!ct)return;
+    var vals=kpiHistory.filter(function(h){return h[m.key]!==undefined;});
+    if(!vals.length){ct.innerHTML='<div style="text-align:center;color:#ddd;font-size:12px;padding:1rem">No data yet</div>';ct.style.border='1px solid #e8e8e8';return;}
+    var last=vals[vals.length-1];
+    var prev=vals.length>1?vals[vals.length-2]:null;
+    var ok=m.lower?last[m.key]<=m.target:last[m.key]>=m.target;
+    ct.style.border='1.5px solid '+(ok?'#0F6E56':'#C8102E');
+    ct.style.background=ok?'#f0faf5':'#fff8f8';
+    ct.style.borderRadius='10px';
+    var trendIcon='';
+    if(prev){
+      var diff=parseFloat((last[m.key]-prev[m.key]).toFixed(3));
+      if(diff>0)trendIcon='<span style="color:'+(m.lower?'#C8102E':'#0F6E56')+'">up '+Math.abs(diff)+'</span>';
+      else if(diff<0)trendIcon='<span style="color:'+(m.lower?'#0F6E56':'#C8102E')+'">down '+Math.abs(diff)+'</span>';
+      else trendIcon='<span style="color:#888">No change</span>';
+    }
+    var status=ok
+      ?'<div style="background:#0F6E56;color:#fff;border-radius:20px;padding:4px 10px;font-size:11px;font-weight:600;margin-top:6px;display:inline-block">Target Met</div>'
+      :'<div style="background:#C8102E;color:#fff;border-radius:20px;padding:4px 10px;font-size:11px;font-weight:600;margin-top:6px;display:inline-block">Below Target</div>';
+    var gap=ok?'':' | Gap: '+Math.abs(parseFloat((last[m.key]-m.target).toFixed(3)))+m.unit;
+    ct.innerHTML='<div style="font-size:11px;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">'+m.label+'</div>'
+      +'<div style="font-size:22px;font-weight:700;color:#1a1a1a">'+last[m.key]+m.unit+'</div>'
+      +'<div style="font-size:11px;color:#888;margin-top:2px">Target: '+m.target+m.unit+gap+'</div>'
+      +status
+      +'<div style="font-size:11px;color:#888;margin-top:6px">'+trendIcon+'</div>'
+      +'<div style="font-size:10px;color:#bbb;margin-top:4px">'+vals.length+' update'+(vals.length!==1?'s':'')+'</div>';
+  });
+}
+
+// TOP 3
+function renderTop3(){
+  var el=document.getElementById('top3Display');if(!el)return;
+  if(!top3Data||!top3Data.p1){el.innerHTML='<div style="text-align:center;color:#bbb;font-size:11px;padding:.5rem">Admin can set</div>';return;}
+  var medals=['&#x1F947;','&#x1F948;','&#x1F949;'];
+  var html='<div style="display:flex;flex-direction:column;gap:6px">';
+  [1,2,3].forEach(function(n){var p=top3Data['p'+n];if(!p||!p.name)return;html+='<div style="display:flex;align-items:center;gap:8px;padding:5px 6px;background:#f9f9f9;border-radius:7px"><span style="font-size:16px">'+medals[n-1]+'</span><span style="font-size:12px;font-weight:600;color:#1a1a1a;flex:1">'+p.name+'</span><span style="font-size:12px;color:#C8102E;font-weight:600">'+p.score+'</span></div>';});
+  html+='</div>';el.innerHTML=html;
+}
+function toggleTop3Edit(){var f=document.getElementById('top3EditForm');f.style.display=f.style.display==='none'?'block':'none';if(top3Data){[1,2,3].forEach(function(n){var p=top3Data['p'+n]||{};var ni=document.getElementById('p'+n+'name');var vi=document.getElementById('p'+n+'val');if(ni)ni.value=p.name||'';if(vi)vi.value=p.score||'';});}}
+function saveTop3(){
+  top3Data={};[1,2,3].forEach(function(n){var nm=(document.getElementById('p'+n+'name').value||'').trim();var sc=(document.getElementById('p'+n+'val').value||'').trim();if(nm)top3Data['p'+n]={name:nm,score:sc};});
+  try{localStorage.setItem(TOP3_KEY,JSON.stringify(top3Data));}catch(e){}
+  document.getElementById('top3EditForm').style.display='none';
+  renderTop3();buildAndDownload();
+}
+
+// CHAT
+function openChat(i){var g=GPTS[i];curChatUrl=GPTURLS[i];document.getElementById('cbAvatar').innerHTML=g.icon;document.getElementById('cbTitle').textContent=g.name;document.getElementById('cbIcon').innerHTML=g.icon;document.getElementById('cbName').textContent=g.name;document.getElementById('cbDesc').textContent=g.desc;document.getElementById('chatbox').classList.add('open');}
+function closeChat(){document.getElementById('chatbox').classList.remove('open');}
+function startChat(){var w=420,h=680,l=Math.round(screen.width-w-40),t=Math.round(screen.height-h-60);window.open(curChatUrl,'QIMAChat','width='+w+',height='+h+',left='+l+',top='+t+',resizable=yes,scrollbars=yes,toolbar=no,menubar=no,location=no');closeChat();}
+
+// SCHEDULE & TASK
+function loadAll(){
+  var si=window.__SCHED_IMG||'';var ti=window.__TASK_IMG||'';var tn=window.__TASK_NAME||'';
+  if(!si){try{si=localStorage.getItem('ip_sched_img')||'';}catch(e){}}
+  if(!ti){try{ti=localStorage.getItem('ip_task_img')||'';tn=localStorage.getItem('ip_task_name')||'';}catch(e){}}
+  if(si){showSchedImg(si);show('clearSchedBtn');show('saveFileBtn');}
+  if(ti){showTaskContent(ti,tn);show('clearTaskBtn');show('saveTaskFileBtn');}
+  loadNews();loadKpis();loadProd();loadProdTable();loadMemo();
+}
+function show(id){var el=document.getElementById(id);if(el)el.style.display='inline-flex';}
+function hide(id){var el=document.getElementById(id);if(el)el.style.display='none';}
+function uploadSchedImg(input){var file=input.files[0];if(!file)return;var r=new FileReader();r.onload=function(e){var d=e.target.result;try{localStorage.setItem('ip_sched_img',d);}catch(ex){}window._schedImg=d;showSchedImg(d);show('clearSchedBtn');show('saveFileBtn');buildAndDownload();};r.readAsDataURL(file);}
+function showSchedImg(src){document.getElementById('schedBody').innerHTML='<div style="border-radius:8px;overflow:hidden;border:1px solid #e8e8e8;background:#f9f9f9"><img src="'+src+'" style="width:100%;display:block;max-height:700px;object-fit:contain"/></div>';}
+function clearSchedImg(){try{localStorage.removeItem('ip_sched_img');}catch(e){}window._schedImg='';document.getElementById('schedBody').innerHTML='<div class="sched-empty"><div class="sched-empty-icon">&#x1F4C5;</div>No schedule uploaded yet.</div>';hide('clearSchedBtn');hide('saveFileBtn');}
+function uploadTask(input){var file=input.files[0];if(!file)return;var r=new FileReader();r.onload=function(e){var d=e.target.result,n=file.name;try{localStorage.setItem('ip_task_img',d);localStorage.setItem('ip_task_name',n);}catch(ex){}window._taskImg=d;window._taskName=n;showTaskContent(d,n);show('clearTaskBtn');show('saveTaskFileBtn');buildAndDownload();};r.readAsDataURL(file);}
+function showTaskContent(src,name){var isImg=src.indexOf('data:image')===0;var ext=(name||'').split('.').pop().toLowerCase();var html='';if(isImg){html='<div style="border-radius:8px;overflow:hidden;border:1px solid #e8e8e8;background:#f9f9f9"><img src="'+src+'" style="width:100%;display:block;max-height:700px;object-fit:contain"/></div>';}else if(ext==='pdf'){html='<div style="border:1px solid #e8e8e8;border-radius:8px"><iframe src="'+src+'" style="width:100%;height:600px;border:none"></iframe></div>';}else{html='<div style="padding:2rem;text-align:center;border:1px solid #e8e8e8;border-radius:8px"><div style="font-size:36px;margin-bottom:12px">&#x1F4CE;</div><div style="font-size:14px;font-weight:600;margin-bottom:12px">'+name+'</div><a href="'+src+'" download="'+name+'" style="background:#C8102E;color:#fff;padding:9px 22px;border-radius:6px;font-size:13px;text-decoration:none;font-weight:500">Download</a></div>';}document.getElementById('taskBody').innerHTML=html;if(name)document.getElementById('taskLabel').textContent=name;}
+function clearTask(){try{localStorage.removeItem('ip_task_img');localStorage.removeItem('ip_task_name');}catch(e){}window._taskImg='';window._taskName='';document.getElementById('taskBody').innerHTML='<div class="sched-empty"><div class="sched-empty-icon">&#x1F4CB;</div>No task file uploaded yet.</div>';document.getElementById('taskLabel').textContent='Team tasks & assignments';hide('clearTaskBtn');hide('saveTaskFileBtn');}
+
+// PROD
+var DEFAULT_MEMBERS=[{name:'Regie Ursal',type:'HL'},{name:'Danica Bianca Gomez',type:'SL'},{name:'Mc Louie Gica',type:'HL'},{name:'Albren Mag-aso',type:'HL'},{name:'Bing Luardo',type:'HL'},{name:'Elaiza Gasalatan',type:'HL'},{name:'Grace Alpas',type:'SL'},{name:'Aljin Montesclaros',type:'SL'},{name:'Rhea Cubar',type:'SL'},{name:'Baby-Kyla Derder',type:'HL'}];
+function loadProd(){
+  try{var s=localStorage.getItem(PROD_KEY);if(s)prodData=JSON.parse(s);}catch(e){}
+  if(window.__PROD_DATA&&window.__PROD_DATA.members&&window.__PROD_DATA.members.length)prodData=window.__PROD_DATA;
+  renderProd();
+}
+function renderProd(){
+  var el=document.getElementById('prodBody');if(!el)return;
+  if(!prodData.members||!prodData.members.length){el.innerHTML='<div class="sched-empty"><div class="sched-empty-icon">&#x1F4C8;</div>No productivity data yet.</div>';return;}
+  var sorted=prodData.members.slice().sort(function(a,b){return parseFloat(b.score||0)-parseFloat(a.score||0);});
+  var max=Math.max.apply(null,sorted.map(function(m){return parseFloat(m.score)||0;}));
+  var html='<div style="display:flex;flex-direction:column;gap:8px">';
+  sorted.forEach(function(m,i){
+    var pct=max>0?Math.round((parseFloat(m.score)/max)*100):0;
+    var meets=parseFloat(m.score)>=16;
+    var color=meets?'#0F6E56':'#C8102E';
+    var rank=i===0?'&#x1F947;':i===1?'&#x1F948;':i===2?'&#x1F949;':'';
+    html+='<div style="display:flex;align-items:center;gap:10px"><div style="width:140px;font-size:13px;font-weight:500;flex-shrink:0">'+rank+' '+m.name+'</div><div style="flex:1;background:#f0f0f0;border-radius:20px;height:10px;overflow:hidden"><div style="width:'+pct+'%;height:100%;background:'+color+';border-radius:20px"></div></div><div style="width:55px;text-align:right;font-size:13px;font-weight:600;color:'+color+'">'+m.score+'</div></div>';
+  });
+  html+='</div><div style="font-size:11px;color:#aaa;margin-top:.75rem">Target: 16 cr/hr</div>';
+  el.innerHTML=html;
+}
+function toggleProdEdit(){
+  var form=document.getElementById('prodEditForm');
+  if(!form){
+    var members=prodData.members&&prodData.members.length?prodData.members:DEFAULT_MEMBERS;
+    var html='<div id="prodEditForm" style="background:#f9f9f9;border:1px solid #e8e8e8;border-radius:8px;padding:1rem;margin-top:.75rem"><div style="margin-bottom:.75rem"><label style="font-size:11px;color:#888">Week label</label><input id="prodWeekInput" type="text" value="'+(prodData.week||'')+'" style="width:100%;border:1px solid #ddd;border-radius:6px;padding:6px 8px;font-size:13px;margin-top:3px"/></div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-bottom:.75rem">';
+    members.forEach(function(m){html+='<div><label style="font-size:11px;color:#888">'+m.name+'</label><input type="number" step="0.1" class="prod-input" data-name="'+m.name+'" value="'+(m.score||'')+'" placeholder="cr/hr" style="width:100%;border:1px solid #ddd;border-radius:6px;padding:5px 8px;font-size:13px;margin-top:2px"/></div>';});
+    html+='</div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="sched-btn sched-btn-gray" onclick="cancelProdEdit()">Cancel</button><button class="sched-btn sched-btn-red" onclick="saveProd()">Save</button></div></div>';
+    document.getElementById('prodBody').insertAdjacentHTML('beforeend',html);
+  }else{form.style.display=form.style.display==='none'?'block':'none';}
+  document.getElementById('prodEditBtn').style.display='none';
+  document.getElementById('prodSaveBtn').style.display='inline-flex';
+}
+function cancelProdEdit(){var f=document.getElementById('prodEditForm');if(f)f.remove();document.getElementById('prodEditBtn').style.display='inline-flex';document.getElementById('prodSaveBtn').style.display='none';}
+function saveProd(){
+  var week=(document.getElementById('prodWeekInput')||{value:''}).value.trim();
+  var members=[];
+  document.querySelectorAll('.prod-input').forEach(function(inp){var name=inp.getAttribute('data-name');var score=inp.value.trim();if(score!=='')members.push({name:name,score:parseFloat(score)});});
+  prodData={members:members,week:week};
+  try{localStorage.setItem(PROD_KEY,JSON.stringify(prodData));}catch(e){}
+  cancelProdEdit();renderProd();buildAndDownload();
+}
+
+// PROD TABLE
+function loadProdTable(){
+  try{var s=localStorage.getItem(PROD_TABLE_KEY);if(s)prodTableData=JSON.parse(s);}catch(e){}
+  if(window.__PROD_TABLE&&window.__PROD_TABLE.members&&window.__PROD_TABLE.members.length)prodTableData=window.__PROD_TABLE;
+  renderProdTable();
+}
+var prodTableOpen=false;
+function toggleProdTable(){prodTableOpen=!prodTableOpen;document.getElementById('prodTableBody').classList.toggle('open',prodTableOpen);document.getElementById('prodTableChev').style.transform=prodTableOpen?'rotate(180deg)':'';}
+function renderProdTable(){
+  var el=document.getElementById('prodTableDisplay');if(!el)return;
+  if(!prodTableData.members||!prodTableData.members.length){el.innerHTML='<div style="text-align:center;color:#bbb;font-size:13px;padding:1.5rem">No data yet.</div>';document.getElementById('prodTableMeta').textContent='Click to expand';return;}
+  var sorted=prodTableData.members.slice().sort(function(a,b){return parseFloat(b.score||0)-parseFloat(a.score||0);});
+  var met=sorted.filter(function(m){return parseFloat(m.score||0)>=16;}).length;
+  document.getElementById('prodTableMeta').textContent=(prodTableData.week?'Week of '+prodTableData.week+' - ':'')+met+'/'+sorted.length+' met target';
+  var html='<table class="prod-table"><thead><tr><th>#</th><th>Name</th><th>Team</th><th style="text-align:right">Productivity</th></tr></thead><tbody>';
+  sorted.forEach(function(m,i){
+    var score=parseFloat(m.score||0);var meets=score>=16;
+    var rank=i===0?'&#x1F947;':i===1?'&#x1F948;':i===2?'&#x1F949;':(i+1);
+    html+='<tr><td style="color:#aaa;font-size:12px">'+rank+'</td><td><span style="font-weight:500">'+m.name+'</span></td><td><span class="prod-tag '+(m.type==='HL'?'hl-tag':'sl-tag')+'">'+m.type+'</span></td><td class="'+(meets?'prod-met':'prod-miss')+'">'+score.toFixed(1)+' cr/hr '+(meets?'&#x2714;':'&#x2716;')+'</td></tr>';
+  });
+  html+='</tbody></table><div style="font-size:11px;color:#aaa;margin-top:.5rem">Target: 16 cr/hr</div>';
+  el.innerHTML=html;
+}
+function toggleProdTableEdit(){
+  var form=document.getElementById('prodTableEditForm');
+  var isOpen=form.style.display!=='none';if(isOpen){cancelProdTableEdit();return;}
+  var members=prodTableData.members&&prodTableData.members.length?prodTableData.members:DEFAULT_MEMBERS;
+  document.getElementById('prodTableWeek').value=prodTableData.week||'';
+  buildProdRows(members);form.style.display='block';
+}
+function buildProdRows(members){
+  document.getElementById('prodTableInputs').innerHTML=members.map(function(m,i){return prodRowHTML(m.name||'',m.type||'HL',m.score||'',i);}).join('');
+}
+function prodRowHTML(name,type,score,i){
+  return '<div class="prod-row" style="background:#fff;border:1px solid #e8e8e8;border-radius:8px;padding:.625rem .875rem;position:relative">'
+    +'<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">'
+    +'<input type="text" class="prod-name-inp" value="'+name+'" placeholder="Member name" style="flex:1;border:1px solid #ddd;border-radius:5px;padding:4px 8px;font-size:12px;font-weight:500"/>'
+    +'<select class="prod-type-sel" style="border:1px solid #ddd;border-radius:5px;padding:3px 5px;font-size:11px">'
+    +'<option value="HL"'+(type==='HL'?' selected':'')+'>HL</option>'
+    +'<option value="SL"'+(type==='SL'?' selected':'')+'>SL</option>'
+    +'</select>'
+    +'<button onclick="deleteProdRow(this)" style="background:none;border:none;cursor:pointer;color:#ccc;font-size:16px;padding:0 2px">&#x2715;</button>'
+    +'</div>'
+    +'<input type="number" step="0.1" class="prod-score-inp" value="'+score+'" placeholder="cr/hr" style="width:100%;border:1px solid #ddd;border-radius:5px;padding:5px 7px;font-size:13px"/>'
+    +'</div>';
+}
+function addProdRow(){var inp=document.getElementById('prodTableInputs');var div=document.createElement('div');div.innerHTML=prodRowHTML('','HL','',Date.now());inp.appendChild(div.firstChild);}
+function deleteProdRow(btn){btn.closest('.prod-row').remove();}
+function cancelProdTableEdit(){document.getElementById('prodTableEditForm').style.display='none';}
+function saveProdTable(){
+  var week=document.getElementById('prodTableWeek').value.trim();
+  var members=[];
+  document.querySelectorAll('.prod-row').forEach(function(row){
+    var name=(row.querySelector('.prod-name-inp').value||'').trim();
+    var type=row.querySelector('.prod-type-sel').value;
+    var score=row.querySelector('.prod-score-inp').value.trim();
+    if(name&&score!=='')members.push({name:name,type:type,score:parseFloat(score)});
+  });
+  prodTableData={members:members,week:week};
+  try{localStorage.setItem(PROD_TABLE_KEY,JSON.stringify(prodTableData));}catch(e){}
+  cancelProdTableEdit();renderProdTable();buildAndDownload();
+}
+
+// WEEKLY MEMO
+var PERIOD_FIELDS=[
+  {key:'ipontime',label:'IP On-Time Rate',unit:'%',target:98.5,lower:false},
+  {key:'fdfirst',label:'Freshdesk 1st Reply',unit:'%',target:96,lower:false},
+  {key:'fdres',label:'Freshdesk Resolution',unit:'%',target:96,lower:false},
+  {key:'prod',label:'Productivity',unit:' cr/hr',target:16,lower:false},
+  {key:'overtime',label:'Overtime',unit:' hrs',target:null,lower:false},
+  {key:'downtime',label:'Downtime',unit:' hrs',target:null,lower:true},
+  {key:'claim',label:'Claim Rate',unit:'%',target:0.020,lower:true}
+];
+var memoOpen=false;
+function loadMemo(){
+  try{var s=localStorage.getItem(MEMO_KEY);if(s)memoData=JSON.parse(s);}catch(e){}
+  if(window.__MEMO_DATA)memoData=window.__MEMO_DATA;
+  updateMemoDate();renderMemoLWP();renderPeriod('mtd');renderPeriod('ytd');renderTopicList('urgent');renderTopicList('project');
+}
+function updateMemoDate(){var el=document.getElementById('memoDateLabel');if(el)el.textContent=new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});}
+function toggleMemo(){memoOpen=!memoOpen;document.getElementById('memoBody').classList.toggle('open',memoOpen);document.getElementById('memoChev').style.transform=memoOpen?'rotate(180deg)':'';}
+function renderMemoLWP(){
+  var el=document.getElementById('memoLWP');if(!el)return;
+  if(!kpiHistory||!kpiHistory.length){el.innerHTML='<div style="color:#bbb;font-size:13px">No KPI data yet.</div>';return;}
+  var l=kpiHistory[kpiHistory.length-1];
+  var fields=[{key:'ipontime',label:'IP On-Time',unit:'%',target:98.5,lower:false},{key:'fdfirst',label:'FD 1st Reply',unit:'%',target:96,lower:false},{key:'fdres',label:'FD Resolution',unit:'%',target:96,lower:false},{key:'prod',label:'Productivity',unit:' cr/hr',target:16,lower:false},{key:'claim',label:'Claim Rate',unit:'%',target:0.020,lower:true}];
+  el.innerHTML=fields.map(function(f){
+    var val=l[f.key];if(val===undefined)return '';
+    var ok=f.lower?val<=f.target:val>=f.target;var color=ok?'#0F6E56':'#C8102E';
+    return '<div class="memo-kpi-card" style="border-left:3px solid '+color+'"><div class="memo-kpi-label">'+f.label+'</div><div class="memo-kpi-val" style="color:'+color+'">'+val+f.unit+'</div><div class="memo-kpi-status" style="color:'+color+'">'+(ok?'Met':'Below')+' ('+f.target+f.unit+')</div></div>';
+  }).join('');
+}
+function renderPeriod(type){
+  var el=document.getElementById(type+'Display');if(!el)return;
+  var data=memoData[type]||{};
+  if(!Object.keys(data).filter(function(k){return data[k]!=='';}).length){el.innerHTML='<div style="color:#bbb;font-size:13px">No data yet. Click Edit to add.</div>';return;}
+  el.innerHTML=PERIOD_FIELDS.map(function(f){
+    var val=data[f.key];if(val===undefined||val==='')return '';
+    var ok=f.target!==null?(f.lower?parseFloat(val)<=f.target:parseFloat(val)>=f.target):null;
+    var color=ok===null?'#1a1a1a':ok?'#0F6E56':'#C8102E';
+    return '<div class="memo-kpi-card" style="border-left:3px solid '+(ok===null?'#e8e8e8':color)+'"><div class="memo-kpi-label">'+f.label+'</div><div class="memo-kpi-val" style="color:'+color+'">'+val+f.unit+'</div>'+(f.target!==null?'<div class="memo-kpi-status" style="color:'+color+'">'+(ok?'Met':'Below')+' ('+f.target+f.unit+')</div>':'')+'</div>';
+  }).join('');
+}
+function buildPeriodInputs(type){
+  var data=memoData[type]||{};
+  return PERIOD_FIELDS.map(function(f){return '<div><label style="font-size:11px;color:#888">'+f.label+(f.target!==null?' (Target: '+f.target+f.unit+')':'')+'</label><input type="number" step="0.001" class="memo-period-input" data-key="'+f.key+'" value="'+(data[f.key]||'')+'" placeholder="'+f.unit.trim()+'" style="width:100%;border:1px solid #ddd;border-radius:6px;padding:6px 8px;font-size:13px;margin-top:3px"/></div>';}).join('');
+}
+function toggleMTDEdit(){var form=document.getElementById('mtdEditForm');var open=form.style.display!=='none';if(open){form.style.display='none';return;}document.getElementById('mtdInputs').innerHTML=buildPeriodInputs('mtd');form.style.display='block';}
+function saveMTD(){var inputs=document.querySelectorAll('#mtdInputs .memo-period-input');if(!memoData.mtd)memoData.mtd={};inputs.forEach(function(inp){memoData.mtd[inp.dataset.key]=inp.value.trim();});document.getElementById('mtdEditForm').style.display='none';renderPeriod('mtd');}
+function toggleYTDEdit(){var form=document.getElementById('ytdEditForm');var open=form.style.display!=='none';if(open){form.style.display='none';return;}document.getElementById('ytdInputs').innerHTML=buildPeriodInputs('ytd');form.style.display='block';}
+function saveYTD(){var inputs=document.querySelectorAll('#ytdInputs .memo-period-input');if(!memoData.ytd)memoData.ytd={};inputs.forEach(function(inp){memoData.ytd[inp.dataset.key]=inp.value.trim();});document.getElementById('ytdEditForm').style.display='none';renderPeriod('ytd');}
+function renderTopicList(type){
+  var el=document.getElementById(type+'List');if(!el)return;
+  var items=memoData[type]||[];
+  if(!items.length){el.innerHTML='<div style="color:#bbb;font-size:13px;padding:.5rem">No items yet.</div>';return;}
+  el.innerHTML=items.map(function(item,i){
+    return '<div class="memo-topic-row">'
+      +'<input class="memo-topic-input" data-type="'+type+'" data-idx="'+i+'" data-field="topic" value="'+(item.topic||'').replace(/"/g,'&quot;')+'" placeholder="Topic" oninput="updateTopic(this)"/>'
+      +'<textarea class="memo-topic-input" data-type="'+type+'" data-idx="'+i+'" data-field="notes" placeholder="Notes" rows="2" style="resize:vertical" oninput="updateTopic(this)">'+(item.notes||'')+'</textarea>'
+      +'<button class="memo-del-btn" onclick="deleteMemoTopic(\''+type+'\','+i+')">&#x2715;</button>'
+      +'</div>';
+  }).join('');
+}
+function addMemoTopic(type){if(!memoData[type])memoData[type]=[];memoData[type].push({topic:'',notes:''});renderTopicList(type);}
+function deleteMemoTopic(type,i){memoData[type].splice(i,1);renderTopicList(type);}
+function updateTopic(inp){var type=inp.dataset.type,idx=parseInt(inp.dataset.idx),field=inp.dataset.field;if(!memoData[type])memoData[type]=[];if(!memoData[type][idx])memoData[type][idx]={};memoData[type][idx][field]=inp.value;}
+function saveMemo(){try{localStorage.setItem(MEMO_KEY,JSON.stringify(memoData));}catch(e){}buildAndDownload();}
+
+// PRINT
+function printAsPDF(){
+  ['portalBody','dashBody'].forEach(function(id){var el=document.getElementById(id);if(el)el.classList.add('open');});
+  var pb=document.getElementById('prodTableBody');if(pb)pb.classList.add('open');
+  var oldTitle=document.title;
+  document.title='IP-Creation-Hub-'+new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}).replace(/,/,'').replace(/ /g,'-');
+  window.print();
+  document.title=oldTitle;
+}
+
+// BUILD & DOWNLOAD
+function buildAndDownload(){
+  var si=window._schedImg||window.__SCHED_IMG||'';
+  var ti=window._taskImg||window.__TASK_IMG||'';
+  var tn=window._taskName||window.__TASK_NAME||'';
+  var html=document.documentElement.outerHTML;
+  var tag='<script id="__embed">';
+  var startIdx=html.indexOf(tag);
+  if(startIdx>=0){var endIdx=html.indexOf('<\/script>',startIdx);if(endIdx>=0)html=html.substring(0,startIdx)+html.substring(endIdx+9);}
+  var data='window.__SCHED_IMG='+JSON.stringify(si)+';'
+    +'window.__TASK_IMG='+JSON.stringify(ti)+';'
+    +'window.__TASK_NAME='+JSON.stringify(tn)+';'
+    +'window.__NEWS_WORK='+JSON.stringify(newsWork)+';'
+    +'window.__NEWS_EVENT='+JSON.stringify(newsEvent)+';'
+    +'window.__KPI_HISTORY='+JSON.stringify(kpiHistory)+';'
+    +'window.__TOP3_DATA='+JSON.stringify(top3Data)+';'
+    +'window.__PROD_DATA='+JSON.stringify(prodData)+';'
+    +'window.__PROD_TABLE='+JSON.stringify(prodTableData)+';'
+    +'window.__MEMO_DATA='+JSON.stringify(memoData)+';';
+  var inj='<script id="__embed">'+data+'<\/script>';
+  html=html.replace('<\/body>',inj+'<\/body>');
+  var blob=new Blob([html],{type:'text/html'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ip-creation-hub.html';a.click();
+}
+
+// INIT
+window.addEventListener('DOMContentLoaded',function(){
+  document.getElementById('loginPage').style.display='flex';
+  setTimeout(function(){var pi=document.getElementById('pinInput');if(pi)pi.focus();},200);
+});
+</script>
+</body>
+</html>
